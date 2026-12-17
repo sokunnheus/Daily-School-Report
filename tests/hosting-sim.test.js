@@ -80,8 +80,8 @@ test.before(async () => {
   process.env.USERS_JSON = Buffer.from(JSON.stringify(users), 'utf8').toString('base64');
   process.env.TELEGRAM_GROUPS_JSON = Buffer.from(JSON.stringify(groups), 'utf8').toString('base64');
 
-  // Import the exact Vercel Serverless Function entrypoint
-  const vercelApp = require('../api/index.js');
+  // Import the exact Vercel Native Express entrypoint (server.js)
+  const vercelApp = require('../server.js');
 
   await new Promise((resolve) => {
     server = vercelApp.listen(0, '127.0.0.1', () => {
