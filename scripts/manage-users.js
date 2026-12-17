@@ -7,6 +7,7 @@ const { userStore } = require('../src/services/userStore');
 const { groupStore } = require('../src/services/groupStore');
 
 async function main() {
+  await Promise.all([userStore.ensureLoaded(), groupStore.ensureLoaded()]);
   const cmd = (process.argv[2] || 'help').toLowerCase();
 
   if (cmd === 'list') {

@@ -17,6 +17,7 @@
     "test": "node --test tests/security.test.js tests/hosting-sim.test.js tests/all-functions.test.js"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.1.0"

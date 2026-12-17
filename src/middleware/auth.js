@@ -18,13 +18,15 @@ function noStoreHeaders(req, res, next) {
   return next();
 }
 
-function resolveAuthenticatedUser(req) {
+async function resolveAuthenticatedUser(req) {
   const cookies = parseCookies(req.headers.cookie);
   const rawToken = cookies[SESSION_COOKIE_NAME];
   if (!rawToken) return null;
 
   const payload = verifySessionToken(rawToken);
   if (!payload) return null;
+
+  await userStore.ensureLoaded();
 
   const user = userStore.findById(payload.sub);
   if (!user || !user.active) return null;
@@ -36,33 +38,41 @@ function resolveAuthenticatedUser(req) {
   return { user, payload };
 }
 
-function requireAuthPage(req, res, next) {
-  noStoreHeaders(req, res, () => {});
-  const auth = resolveAuthenticatedUser(req);
-  if (!auth) {
-    clearSessionCookie(res, req);
-    return res.redirect(302, '/login');
+async function requireAuthPage(req, res, next) {
+  try {
+    noStoreHeaders(req, res, () => {});
+    const auth = await resolveAuthenticatedUser(req);
+    if (!auth) {
+      clearSessionCookie(res, req);
+      return res.redirect(302, '/login');
+    }
+    req.user = userStore.toPublicUser(auth.user);
+    req.sessionPayload = auth.payload;
+    ensureCsrfCookie(req, res);
+    return next();
+  } catch (err) {
+    return next(err);
   }
-  req.user = userStore.toPublicUser(auth.user);
-  req.sessionPayload = auth.payload;
-  ensureCsrfCookie(req, res);
-  return next();
 }
 
-function requireAuthApi(req, res, next) {
-  noStoreHeaders(req, res, () => {});
-  const auth = resolveAuthenticatedUser(req);
-  if (!auth) {
-    clearSessionCookie(res, req);
-    return res.status(401).json({
-      ok: false,
-      code: 'UNAUTHORIZED',
-      error: 'Authentication required. Please sign in again.'
-    });
+async function requireAuthApi(req, res, next) {
+  try {
+    noStoreHeaders(req, res, () => {});
+    const auth = await resolveAuthenticatedUser(req);
+    if (!auth) {
+      clearSessionCookie(res, req);
+      return res.status(401).json({
+        ok: false,
+        code: 'UNAUTHORIZED',
+        error: 'Authentication required. Please sign in again.'
+      });
+    }
+    req.user = userStore.toPublicUser(auth.user);
+    req.sessionPayload = auth.payload;
+    return next();
+  } catch (err) {
+    return next(err);
   }
-  req.user = userStore.toPublicUser(auth.user);
-  req.sessionPayload = auth.payload;
-  return next();
 }
 
 function requireAdminApi(req, res, next) {

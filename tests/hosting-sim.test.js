@@ -270,3 +270,187 @@ test('Vercel Production Simulation: Teacher RBAC HTML stripping + Multi-Group re
   assert.equal(sendJson.total, 3);
   assert.equal(sendJson.succeeded, 3);
 });
+
+test('Vercel Production Simulation: Private Vercel Blob enables full Admin CRUD, Groups, Mode & Password persistence across cold starts', async () => {
+  const cloudStore = require('../src/services/cloudStore');
+  const { userStore } = require('../src/services/userStore');
+  const { groupStore } = require('../src/services/groupStore');
+  const { settingsStore } = require('../src/services/settingsStore');
+
+  const blobMemory = new Map();
+  cloudStore._setMockCloudAdapter({
+    async read(pathname) {
+      if (!blobMemory.has(pathname)) return null;
+      return JSON.parse(blobMemory.get(pathname));
+    },
+    async write(pathname, data) {
+      blobMemory.set(pathname, JSON.stringify(data));
+    }
+  });
+
+  try {
+    userStore.reload();
+    groupStore.reload();
+    settingsStore.reload();
+
+    const admin = await prodLogin('prodadmin', 'ProdAdmin#2026Safe!');
+    assert.equal(admin.res.status, 200);
+
+    // Overview now reports writable: true and source: 'vercel-blob'
+    const ovRes = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { ...PROXY_HEADERS, Cookie: cookieHeader(admin.jar) }
+    });
+    assert.equal(ovRes.status, 200);
+    const ov = await ovRes.json();
+    assert.equal(ov.storage.isServerless, true);
+    assert.equal(ov.storage.writable, true);
+    assert.equal(ov.storage.source, 'vercel-blob');
+    assert.equal(ov.users.length, 2);
+    assert.ok(blobMemory.has('school-report/users.json'), 'First boot must seed Private Blob from USERS_JSON');
+
+    // Admin creates a new Teacher directly on Vercel!
+    const createRes = await fetch(`${baseUrl}/api/admin/users`, {
+      method: 'POST',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      },
+      body: JSON.stringify({
+        username: 'teacher.cloud',
+        displayName: 'Teacher Cloud',
+        role: 'teacher',
+        password: 'CloudTeacher#2026!'
+      })
+    });
+    assert.equal(createRes.status, 201);
+    const created = await createRes.json();
+    assert.equal(created.user.username, 'teacher.cloud');
+
+    // Simulate a fresh Vercel Serverless cold start (wipe in-memory cache!)
+    userStore.reload();
+
+    // New teacher logs in cleanly from Private Blob storage
+    const cloudTeacher = await prodLogin('teacher.cloud', 'CloudTeacher#2026!');
+    assert.equal(cloudTeacher.res.status, 200);
+    assert.equal(cloudTeacher.body.user.role, 'teacher');
+
+    // Teacher changes own password on Vercel -> persisted to Private Blob!
+    const chPwRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(cloudTeacher.jar),
+        'X-CSRF-Token': cloudTeacher.jar.tg_csrf_token
+      },
+      body: JSON.stringify({
+        currentPassword: 'CloudTeacher#2026!',
+        newPassword: 'CloudTeacher#2027New!'
+      })
+    });
+    assert.equal(chPwRes.status, 200);
+
+    // Cold start again -> new password works, old password rejected
+    userStore.reload();
+    const oldPwLogin = await prodLogin('teacher.cloud', 'CloudTeacher#2026!');
+    assert.equal(oldPwLogin.res.status, 401);
+    const newPwLogin = await prodLogin('teacher.cloud', 'CloudTeacher#2027New!');
+    assert.equal(newPwLogin.res.status, 200);
+
+    // Admin disables and then deletes the cloud teacher
+    const disableRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}`, {
+      method: 'PATCH',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      },
+      body: JSON.stringify({ active: false })
+    });
+    assert.equal(disableRes.status, 200);
+
+    // Disabled teacher's session dies immediately
+    const deadSession = await fetch(`${baseUrl}/api/reports/status`, {
+      headers: { ...PROXY_HEADERS, Cookie: cookieHeader(newPwLogin.jar) }
+    });
+    assert.equal(deadSession.status, 401);
+
+    const delUserRes = await fetch(`${baseUrl}/api/admin/users/${created.user.id}`, {
+      method: 'DELETE',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      }
+    });
+    assert.equal(delUserRes.status, 200);
+
+    // Admin toggles Live Mode off -> persists across cold start!
+    const modeOffRes = await fetch(`${baseUrl}/api/admin/telegram/mode`, {
+      method: 'POST',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      },
+      body: JSON.stringify({ isLiveMode: false })
+    });
+    assert.equal(modeOffRes.status, 200);
+    settingsStore.reload();
+    const statusAfterCold = await fetch(`${baseUrl}/api/reports/status`, {
+      headers: { ...PROXY_HEADERS, Cookie: cookieHeader(admin.jar) }
+    });
+    assert.equal((await statusAfterCold.json()).isLiveMode, false);
+
+    // Admin adds a shared Telegram group -> persists to Private Blob across cold start!
+    const addGrpRes = await fetch(`${baseUrl}/api/reports/groups`, {
+      method: 'POST',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      },
+      body: JSON.stringify({ name: 'Cloud Shared K9', chatId: '-1007778889990', shared: true })
+    });
+    assert.equal(addGrpRes.status, 201);
+    const addedGrp = await addGrpRes.json();
+    assert.equal(addedGrp.persisted, true);
+
+    groupStore.reload();
+    const grpListRes = await fetch(`${baseUrl}/api/reports/groups`, {
+      headers: { ...PROXY_HEADERS, Cookie: cookieHeader(admin.jar) }
+    });
+    const grpList = await grpListRes.json();
+    assert.equal(grpList.writable, true);
+    assert.ok(grpList.groups.some((g) => g.name === 'Cloud Shared K9'));
+
+    const delGrpRes = await fetch(`${baseUrl}/api/reports/groups/${addedGrp.group.id}`, {
+      method: 'DELETE',
+      headers: {
+        ...PROXY_HEADERS,
+        'Origin': 'https://my-school-app.vercel.app',
+        'Content-Type': 'application/json',
+        'Cookie': cookieHeader(admin.jar),
+        'X-CSRF-Token': admin.jar.tg_csrf_token
+      }
+    });
+    assert.equal(delGrpRes.status, 200);
+  } finally {
+    cloudStore._setMockCloudAdapter(null);
+    userStore.reload();
+    groupStore.reload();
+    settingsStore.reload();
+  }
+});

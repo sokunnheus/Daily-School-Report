@@ -9,7 +9,6 @@ const { ensureCsrfCookie } = require('./security/csrf');
 const { createRateLimiter } = require('./security/rateLimit');
 const {
   noStoreHeaders,
-  resolveAuthenticatedUser,
   requireAuthPage
 } = require('./middleware/auth');
 const { createAuthRouter } = require('./routes/authRoutes');

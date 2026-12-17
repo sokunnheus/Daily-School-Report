@@ -4,11 +4,13 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { config } = require('../config');
+const cloudStore = require('./cloudStore');
 const { cleanSingleLine } = require('../security/sanitize');
 
-// Telegram Group / Supergroup numeric IDs start with '-' (e.g. -1001840415124 or -4123456789)
 const TELEGRAM_GROUP_ID_REGEX = /^-\d{5,20}$/;
 const MAX_GROUPS_TOTAL = 100;
+const BLOB_GROUPS_PATH = 'school-report/groups.json';
+const CLOUD_CACHE_TTL_MS = 3000;
 
 function getGroupsFilePath() {
   return path.join(config.dataDir, 'groups.json');
@@ -73,10 +75,21 @@ class GroupStore {
   constructor() {
     this.groups = [];
     this.writable = !config.isServerless;
+    this._cloudSyncedAt = 0;
+    this._syncPromise = null;
     this.reload();
   }
 
   reload() {
+    this._cloudSyncedAt = 0;
+    this._syncPromise = null;
+
+    if (cloudStore.isCloudEnabled()) {
+      this.groups = parseEnvExtraGroups();
+      this.writable = true;
+      return;
+    }
+
     const filePath = getGroupsFilePath();
     if (!config.isServerless && fs.existsSync(filePath)) {
       try {
@@ -94,6 +107,50 @@ class GroupStore {
     this.writable = !config.isServerless;
   }
 
+  async ensureLoaded({ force = false, strict = false } = {}) {
+    if (!cloudStore.isCloudEnabled()) return;
+
+    const now = Date.now();
+    if (!force && this._cloudSyncedAt > 0 && now - this._cloudSyncedAt < CLOUD_CACHE_TTL_MS) {
+      return;
+    }
+
+    if (this._syncPromise && !strict) {
+      return this._syncPromise;
+    }
+
+    const runSync = (async () => {
+      try {
+        const stored = await cloudStore.readPrivateJson(BLOB_GROUPS_PATH);
+        if (stored && Array.isArray(stored.groups)) {
+          this.groups = stored.groups.filter((g) => g && g.id && g.name && TELEGRAM_GROUP_ID_REGEX.test(String(g.chatId || '')));
+          this.writable = true;
+          this._cloudSyncedAt = Date.now();
+          return;
+        }
+        const seedGroups = parseEnvExtraGroups();
+        this.groups = seedGroups;
+        this.writable = true;
+        if (seedGroups.length > 0) {
+          await cloudStore.writePrivateJson(BLOB_GROUPS_PATH, { version: 1, groups: this.groups });
+        }
+        this._cloudSyncedAt = Date.now();
+      } catch (err) {
+        console.error('[GROUP_STORE] Cloud sync failed:', err.message);
+        if (strict) {
+          throw err;
+        }
+      } finally {
+        if (this._syncPromise === runSync) {
+          this._syncPromise = null;
+        }
+      }
+    })();
+
+    this._syncPromise = runSync;
+    return runSync;
+  }
+
   saveToDisk() {
     if (!this.writable) return false;
     const filePath = getGroupsFilePath();
@@ -108,11 +165,19 @@ class GroupStore {
     return true;
   }
 
-  isWritable() {
-    return this.writable;
+  async persist() {
+    if (cloudStore.isCloudEnabled()) {
+      await cloudStore.writePrivateJson(BLOB_GROUPS_PATH, { version: 1, groups: this.groups });
+      this._cloudSyncedAt = Date.now();
+      return true;
+    }
+    return this.saveToDisk();
   }
 
-  // Returns visible groups for a given authenticated user (masks raw .env default Chat ID)
+  isWritable() {
+    return cloudStore.isCloudEnabled() || this.writable;
+  }
+
   listForUser(user) {
     const result = [];
 
@@ -127,6 +192,7 @@ class GroupStore {
       });
     }
 
+    const writable = this.isWritable();
     for (const g of this.groups) {
       const isOwner = user && g.createdBy === user.id;
       const isAdmin = user && user.role === 'admin';
@@ -139,14 +205,16 @@ class GroupStore {
         isDefault: false,
         shared: Boolean(g.shared),
         createdByName: g.createdByName || null,
-        canDelete: Boolean(this.writable && (isAdmin || isOwner))
+        canDelete: Boolean(writable && (isAdmin || isOwner))
       });
     }
 
     return result;
   }
 
-  addGroup({ name, chatId, shared }, user) {
+  async addGroup({ name, chatId, shared }, user) {
+    await this.ensureLoaded({ force: true, strict: true });
+
     const cleanName = cleanSingleLine(name, 80);
     if (!cleanName) {
       return {
@@ -177,10 +245,8 @@ class GroupStore {
     }
 
     const isAdmin = user && user.role === 'admin';
-    // Only Admins can create shared groups visible to all teachers; teachers create personal groups
     const isShared = Boolean(isAdmin && shared !== false);
 
-    // Check duplicate chatId within user's scope
     if (config.telegram.chatId && idCheck.chatId === config.telegram.chatId) {
       return {
         ok: false,
@@ -210,8 +276,7 @@ class GroupStore {
       createdAt: new Date().toISOString()
     };
 
-    if (!this.writable) {
-      // Serverless read-only fallback: client keeps it in local browser preferences and passes validated customTargets
+    if (!this.isWritable()) {
       return {
         ok: true,
         persisted: false,
@@ -228,7 +293,12 @@ class GroupStore {
     }
 
     this.groups.push(group);
-    this.saveToDisk();
+    try {
+      await this.persist();
+    } catch (err) {
+      this.groups = this.groups.filter((g) => g.id !== group.id);
+      throw err;
+    }
 
     return {
       ok: true,
@@ -245,8 +315,10 @@ class GroupStore {
     };
   }
 
-  deleteGroup(groupId, user) {
-    if (!this.writable) {
+  async deleteGroup(groupId, user) {
+    await this.ensureLoaded({ force: true, strict: true });
+
+    if (!this.isWritable()) {
       return { ok: false, status: 400, error: 'Server group storage is read-only.' };
     }
     const idx = this.groups.findIndex((g) => g.id === groupId);
@@ -268,11 +340,15 @@ class GroupStore {
     }
 
     this.groups.splice(idx, 1);
-    this.saveToDisk();
+    try {
+      await this.persist();
+    } catch (err) {
+      this.groups.splice(idx, 0, target);
+      throw err;
+    }
     return { ok: true, deletedName: target.name };
   }
 
-  // Resolve requested group IDs + optional custom (read-only fallback) targets into validated { id, name, chatId }[]
   resolveTargets({ targetGroupIds, customTargets }, user) {
     const resolved = [];
     const seenChatIds = new Set();
@@ -327,7 +403,6 @@ class GroupStore {
       }
     }
 
-    // Backwards-compatible fallback: if nothing passed and default chatId exists, target default
     if (resolved.length === 0 && ids.length === 0 && extras.length === 0 && config.telegram.chatId) {
       resolved.push({
         id: 'default',

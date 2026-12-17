@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { config } = require('../config');
+const cloudStore = require('./cloudStore');
 const {
   hashPassword,
   verifyPassword,
@@ -15,6 +16,8 @@ const {
 } = require('../security/sanitize');
 
 const ALLOWED_ROLES = new Set(['admin', 'teacher']);
+const BLOB_USERS_PATH = 'school-report/users.json';
+const CLOUD_CACHE_TTL_MS = 3000;
 
 function getUsersFilePath() {
   return path.join(config.dataDir, 'users.json');
@@ -80,10 +83,23 @@ class UserStore {
     this.users = [];
     this.writable = !config.isServerless;
     this.source = 'none';
+    this._cloudSyncedAt = 0;
+    this._syncPromise = null;
     this.reload();
   }
 
   reload() {
+    this._cloudSyncedAt = 0;
+    this._syncPromise = null;
+
+    if (cloudStore.isCloudEnabled()) {
+      // Seed in-memory fallback immediately from env until async cloud load finishes
+      this.users = buildEnvUsers();
+      this.writable = true;
+      this.source = 'vercel-blob';
+      return;
+    }
+
     const filePath = getUsersFilePath();
 
     // If writable and users.json exists, prefer file store
@@ -101,12 +117,11 @@ class UserStore {
       }
     }
 
-    // Load from environment variables (ideal for Vercel/serverless or first-run bootstrap)
+    // Load from environment variables (ideal for read-only serverless or first-run bootstrap)
     const envUsers = buildEnvUsers();
     if (envUsers.length > 0) {
       this.users = envUsers;
       this.source = 'env';
-      // On writable hosts, persist initial bootstrap into data/users.json unless USERS_JSON is explicitly controlling users
       if (!config.isServerless && !config.usersJsonEnv) {
         try {
           this.saveToDisk();
@@ -126,6 +141,54 @@ class UserStore {
     this.source = 'empty';
   }
 
+  async ensureLoaded({ force = false, strict = false } = {}) {
+    if (!cloudStore.isCloudEnabled()) return;
+
+    const now = Date.now();
+    if (!force && this._cloudSyncedAt > 0 && now - this._cloudSyncedAt < CLOUD_CACHE_TTL_MS) {
+      return;
+    }
+
+    if (this._syncPromise && !strict) {
+      return this._syncPromise;
+    }
+
+    const runSync = (async () => {
+      try {
+        const stored = await cloudStore.readPrivateJson(BLOB_USERS_PATH);
+        if (stored && Array.isArray(stored.users)) {
+          this.users = stored.users.filter((u) => u && u.id && u.username && u.passwordHash);
+          this.writable = true;
+          this.source = 'vercel-blob';
+          this._cloudSyncedAt = Date.now();
+          return;
+        }
+
+        // First boot with Private Blob: seed from USERS_JSON / ADMIN_PASSWORD_HASH env vars!
+        const seedUsers = buildEnvUsers();
+        this.users = seedUsers;
+        this.writable = true;
+        this.source = 'vercel-blob';
+        if (seedUsers.length > 0) {
+          await cloudStore.writePrivateJson(BLOB_USERS_PATH, { version: 1, users: this.users });
+        }
+        this._cloudSyncedAt = Date.now();
+      } catch (err) {
+        console.error('[USER_STORE] Cloud sync failed:', err.message);
+        if (strict) {
+          throw err;
+        }
+      } finally {
+        if (this._syncPromise === runSync) {
+          this._syncPromise = null;
+        }
+      }
+    })();
+
+    this._syncPromise = runSync;
+    return runSync;
+  }
+
   saveToDisk() {
     if (!this.writable) {
       throw new Error('User store is read-only in this hosting environment. Update USERS_JSON environment variable instead.');
@@ -138,12 +201,24 @@ class UserStore {
     fs.renameSync(tmpPath, filePath);
   }
 
+  async persist() {
+    if (cloudStore.isCloudEnabled()) {
+      await cloudStore.writePrivateJson(BLOB_USERS_PATH, { version: 1, users: this.users });
+      this.source = 'vercel-blob';
+      this.writable = true;
+      this._cloudSyncedAt = Date.now();
+      return;
+    }
+    this.saveToDisk();
+    this.source = 'file';
+  }
+
   isWritable() {
-    return this.writable;
+    return cloudStore.isCloudEnabled() || this.writable;
   }
 
   getSource() {
-    return this.source;
+    return cloudStore.isCloudEnabled() ? 'vercel-blob' : this.source;
   }
 
   hasAnyUsers() {
@@ -184,7 +259,9 @@ class UserStore {
   }
 
   async createUser({ username, displayName, role = 'teacher', password, active = true }) {
-    if (!this.writable) {
+    await this.ensureLoaded({ force: true, strict: true });
+
+    if (!this.isWritable()) {
       return {
         ok: false,
         status: 400,
@@ -235,13 +312,19 @@ class UserStore {
     };
 
     this.users.push(user);
-    this.saveToDisk();
-    this.source = 'file';
+    try {
+      await this.persist();
+    } catch (err) {
+      this.users = this.users.filter((u) => u.id !== user.id);
+      throw err;
+    }
     return { ok: true, user: this.toPublicUser(user) };
   }
 
   async updateUser(id, updates, actingAdminId) {
-    if (!this.writable) {
+    await this.ensureLoaded({ force: true, strict: true });
+
+    if (!this.isWritable()) {
       return {
         ok: false,
         status: 400,
@@ -281,6 +364,8 @@ class UserStore {
       }
     }
 
+    const snapshot = Object.assign({}, user);
+
     if (updates.displayName !== undefined) {
       const cleanDisplay = cleanSingleLine(updates.displayName, 80);
       if (!cleanDisplay) {
@@ -301,12 +386,19 @@ class UserStore {
     user.active = nextActive;
     user.updatedAt = new Date().toISOString();
 
-    this.saveToDisk();
+    try {
+      await this.persist();
+    } catch (err) {
+      Object.assign(user, snapshot);
+      throw err;
+    }
     return { ok: true, user: this.toPublicUser(user) };
   }
 
   async changeOwnPassword(id, currentPassword, newPassword) {
-    if (!this.writable) {
+    await this.ensureLoaded({ force: true, strict: true });
+
+    if (!this.isWritable()) {
       return {
         ok: false,
         status: 400,
@@ -344,14 +436,24 @@ class UserStore {
       };
     }
 
+    const prevHash = user.passwordHash;
+    const prevUpdated = user.updatedAt;
     user.passwordHash = await hashPassword(newPassword);
     user.updatedAt = new Date().toISOString();
-    this.saveToDisk();
+    try {
+      await this.persist();
+    } catch (err) {
+      user.passwordHash = prevHash;
+      user.updatedAt = prevUpdated;
+      throw err;
+    }
     return { ok: true, user };
   }
 
-  deleteUser(id, actingAdminId) {
-    if (!this.writable) {
+  async deleteUser(id, actingAdminId) {
+    await this.ensureLoaded({ force: true, strict: true });
+
+    if (!this.isWritable()) {
       return {
         ok: false,
         status: 400,
@@ -384,17 +486,22 @@ class UserStore {
     }
 
     this.users.splice(idx, 1);
-    this.saveToDisk();
+    try {
+      await this.persist();
+    } catch (err) {
+      this.users.splice(idx, 0, target);
+      throw err;
+    }
     return { ok: true, deletedUsername: target.username };
   }
 
-  recordLoginTimestamp(id) {
+  async recordLoginTimestamp(id) {
     const user = this.findById(id);
     if (!user) return;
     user.lastLoginAt = new Date().toISOString();
-    if (this.writable && this.source === 'file') {
+    if (this.isWritable() && (cloudStore.isCloudEnabled() || this.source === 'file')) {
       try {
-        this.saveToDisk();
+        await this.persist();
       } catch {
         // Non-fatal
       }
