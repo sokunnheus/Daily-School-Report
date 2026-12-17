@@ -1,0 +1,28 @@
+{
+  "name": "school-telegram-report-secure",
+  "version": "1.0.0",
+  "description": "Secure bilingual (Khmer/English) Daily School Report & Homework Telegram system with RBAC authentication and server-side Bot Token protection.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/styles.css --minify",
+    "build": "npm run build:css",
+    "setup": "node scripts/setup.js",
+    "hash-password": "node scripts/hash-password.js",
+    "manage-users": "node scripts/manage-users.js",
+    "test": "node --test tests/security.test.js tests/hosting-sim.test.js tests/all-functions.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}

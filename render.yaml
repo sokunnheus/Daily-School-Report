@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: school-telegram-report-secure
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_TTL_HOURS
+        value: "8"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: TELEGRAM_LIVE_MODE
+        value: "true"
+      - key: USERS_JSON
+        sync: false
+      - key: TELEGRAM_GROUPS_JSON
+        sync: false

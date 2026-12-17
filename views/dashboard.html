@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ប្រព័ន្ធផ្ញើរបាយការណ៍ប្រចាំថ្ងៃ និងលំហាត់ទៅ Telegram</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body class="auth-pending text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header (Minimal, Uncluttered, Crisp Light/Dark) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Clean Brand + Compact Live/Demo Indicator -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#0088cc] text-white flex items-center justify-center shadow-sm shadow-[#0088cc]/25 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h1 id="uiHeaderTitle" class="text-base sm:text-[17px] font-bold text-slate-900 truncate">ប្រព័ន្ធផ្ញើរបាយការណ៍ប្រចាំថ្ងៃ</h1>
+          <div id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+            <span id="modeBadgeDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="modeBadgeText">Demo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Calm, Minimal Controls (Flags, Theme Icon, Admin*, Profile Dropdown) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Flag Switcher (Icon-only) -->
+        <div class="inline-flex items-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Language Switcher">
+          <button type="button" id="langKmBtn" title="ភាសាខ្មែរ (Khmer)" aria-label="ភាសាខ្មែរ" class="p-1 rounded-lg transition cursor-pointer bg-white ring-2 ring-[#0088cc]">
+            <svg class="w-5 h-3.5 rounded-[2px] block" viewBox="0 0 36 24" aria-hidden="true">
+              <rect width="36" height="24" fill="#032EA1" />
+              <rect y="6" width="36" height="12" fill="#E00025" />
+              <path d="M11 16.5h14v-1.2h-1.2v-2.1h-1.1V11l-1-1.3-1 1.3v2.2h-1V9.5L18 7.6l-1.7 1.9v3.7h-1V11l-1-1.3-1 1.3v2.2h-1.1v2.1H11v1.2z" fill="#FFFFFF" />
+            </svg>
+          </button>
+          <button type="button" id="langEnBtn" title="English" aria-label="English" class="p-1 rounded-lg transition cursor-pointer opacity-50 hover:opacity-100">
+            <svg class="w-5 h-3.5 rounded-[2px] block" viewBox="0 0 36 24" aria-hidden="true">
+              <rect width="36" height="24" fill="#FFFFFF" />
+              <rect y="0" width="36" height="2.2" fill="#B22234" />
+              <rect y="4.4" width="36" height="2.2" fill="#B22234" />
+              <rect y="8.8" width="36" height="2.2" fill="#B22234" />
+              <rect y="13.2" width="36" height="2.2" fill="#B22234" />
+              <rect y="17.6" width="36" height="2.2" fill="#B22234" />
+              <rect y="21.8" width="36" height="2.2" fill="#B22234" />
+              <rect width="15" height="13.2" fill="#3C3B6E" />
+              <circle cx="3" cy="2.6" r="0.8" fill="#FFFFFF" />
+              <circle cx="7.5" cy="2.6" r="0.8" fill="#FFFFFF" />
+              <circle cx="12" cy="2.6" r="0.8" fill="#FFFFFF" />
+              <circle cx="5.2" cy="5.2" r="0.8" fill="#FFFFFF" />
+              <circle cx="9.8" cy="5.2" r="0.8" fill="#FFFFFF" />
+              <circle cx="3" cy="7.8" r="0.8" fill="#FFFFFF" />
+              <circle cx="7.5" cy="7.8" r="0.8" fill="#FFFFFF" />
+              <circle cx="12" cy="7.8" r="0.8" fill="#FFFFFF" />
+              <circle cx="5.2" cy="10.4" r="0.8" fill="#FFFFFF" />
+              <circle cx="9.8" cy="10.4" r="0.8" fill="#FFFFFF" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Theme Toggle (Clean Icon-Only Button) -->
+        <button type="button" id="themeToggleBtn" title="ប្តូរ Light / Dark Mode" aria-label="Toggle Dark Mode" class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 transition cursor-pointer">
+          <svg id="themeIconSun" class="hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="themeIconMoon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+
+        <!-- ADMIN_ONLY_START -->
+        <!-- Admin Panel Trigger (Stripped server-side for Teachers) -->
+        <button id="toggleAdminBtn" type="button" aria-expanded="false" class="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl bg-slate-900 dark:bg-[#0088cc] hover:bg-slate-800 dark:hover:bg-[#0077b5] text-white text-[13px] font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-sky-300 dark:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span id="uiAdminBtnLabel" class="hidden sm:inline">Admin</span>
+          <svg id="adminChevron" class="w-3.5 h-3.5 text-slate-300 dark:text-sky-100 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <!-- ADMIN_ONLY_END -->
+
+        <!-- Clean Profile Dropdown Menu (Replaces 3 cluttered buttons!) -->
+        <div class="relative" id="userMenuWrapper">
+          <button type="button" id="userMenuBtn" aria-expanded="false" aria-haspopup="menu" class="h-9 inline-flex items-center gap-2 pl-1.5 pr-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+            <span id="uiUserAvatar" class="w-6 h-6 rounded-lg bg-[#0088cc] text-white text-xs font-bold flex items-center justify-center uppercase shrink-0">U</span>
+            <span id="uiUserDisplayName" class="hidden sm:inline text-[13px] font-bold text-slate-900 max-w-[120px] truncate">...</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Card -->
+          <div id="userMenuDropdown" role="menu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50 animate-pop-in">
+            <div class="px-3.5 py-2.5 border-b border-slate-100">
+              <div id="uiMenuUserName" class="text-sm font-bold text-slate-900 truncate">...</div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span id="uiUserRoleBadge" class="px-2 py-0.5 rounded-md font-bold text-[11px] uppercase bg-sky-100 text-sky-800">...</span>
+              </div>
+            </div>
+
+            <div class="p-1.5 space-y-1">
+              <button id="openChangePwBtn" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-[13px] font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span id="uiChangePwBtnLabel">ប្តូរពាក្យសម្ងាត់</span>
+              </button>
+
+              <button id="logoutBtn" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-[13px] font-bold text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span id="uiLogoutBtnLabel">ចាកចេញ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN_ONLY_START -->
+    <!-- Collapsible Admin Control Panel (Admin Role Only — stripped server-side for Teachers) -->
+    <div id="adminPanel" class="hidden border-t border-slate-200 bg-slate-50/95 backdrop-blur-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <!-- Panel Header & Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 text-sky-300 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </span>
+              <div>
+                <h2 id="uiAdminPanelTitle" class="font-bold text-sm sm:text-base text-slate-900">ផ្ទាំងគ្រប់គ្រងសុវត្ថិភាព និងប្រព័ន្ធ (Admin)</h2>
+                <p id="uiAdminPanelSubtitle" class="text-[11px] text-slate-500">Telegram Bot Token &amp; Chat ID ត្រូវបានលាក់ទុកសម្ងាត់ ១០០% នៅលើ Server (.env)</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button type="button" id="tabBtnTelegram" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-[#0088cc] shadow-2xs">
+                🤖 Telegram (.env)
+              </button>
+              <button type="button" id="tabBtnUsers" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                👥 គណនីគ្រូ (Users)
+              </button>
+              <button type="button" id="tabBtnLogs" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                🛡️ Audit Logs
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: Telegram Server Status & Live Mode Control -->
+          <div id="tabPaneTelegram" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span id="uiTgTokenStatusLbl" class="text-xs font-bold text-slate-700">Telegram Bot Token (.env)</span>
+                  <span id="tgTokenBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">...</span>
+                </div>
+                <div id="tgTokenHint" class="font-mono text-xs text-slate-600">—</div>
+                <p id="uiTgTokenSecurityHint" class="text-[11px] text-slate-500">Token មិនត្រូវបានបង្ហាញ ឬបញ្ជូនមកកាន់ Browser ឡើយ។</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span id="uiTgChatStatusLbl" class="text-xs font-bold text-slate-700">Telegram Group Chat ID (.env)</span>
+                  <span id="tgChatBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">...</span>
+                </div>
+                <div id="tgChatHint" class="font-mono text-xs text-slate-600">—</div>
+                <p id="uiTgChatSecurityHint" class="text-[11px] text-slate-500">កំណត់នៅក្នុងឯកសារ .env ឬ Environment Variables លើ Hosting។</p>
+              </div>
+            </div>
+
+            <!-- Server Live Mode Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50/70 px-4 py-3 rounded-xl border border-sky-200">
+              <div>
+                <div id="uiLiveToggleTitle" class="font-bold text-xs sm:text-sm text-slate-900">បើកដំណើរការផ្ញើពិតប្រាកដសម្រាប់គ្រូទាំងអស់ (Server Live Mode)</div>
+                <div id="uiLiveToggleDesc" class="text-[11px] text-slate-600">បិទ = Demo Mode | បើក = ផ្ញើសារចូលក្រុម Telegram ពិតតាម Server</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="liveModeToggle" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
+            </div>
+
+            <!-- Test Connection Area -->
+            <div id="testResultBox" class="hidden text-xs p-3 rounded-xl border whitespace-pre-line font-medium"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="testConnectionBtn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0088cc] font-bold text-xs sm:text-sm border border-sky-200 transition cursor-pointer">
+                  <span>⚡</span>
+                  <span id="uiTestConnLabel">តេស្តការតភ្ជាប់ពី Server</span>
+                </button>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input type="checkbox" id="testSendPingCheckbox" class="rounded border-slate-300 text-[#0088cc] focus:ring-[#0088cc]" />
+                  <span id="uiTestPingLabel">ផ្ញើសារតេស្តចូល Group ផង</span>
+                </label>
+              </div>
+              <button type="button" id="closeAdminBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                បិទផ្ទាំងគ្រប់គ្រង
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: User Account Management -->
+          <div id="tabPaneUsers" class="hidden space-y-4">
+            <div id="readOnlyStorageBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+              <span id="uiReadOnlyStorageText">Serverless Read-Only Mode (Vercel)៖ ដើម្បីបន្ថែម ឬកែប្រែគណនី សូមរត់ "npm run manage-users" ហើយ Copy តម្លៃ USERS_JSON ដាក់ក្នុង Environment Variables លើ Hosting។</span>
+            </div>
+
+            <!-- Add New User Form -->
+            <form id="createUserForm" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <h3 id="uiAddUserTitle" class="text-xs sm:text-sm font-bold text-slate-800">➕ បន្ថែមគណនីគ្រូបង្រៀន ឬ Admin ថ្មី</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <input type="text" id="newUsernameInput" required maxlength="32" placeholder="Username (ឧ. teacher.sokha)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+                <input type="text" id="newDisplayNameInput" required maxlength="80" placeholder="ឈ្មោះបង្ហាញ (ឧ. អ្នកគ្រូ សុខា)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+                <select id="newRoleSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]">
+                  <option id="optRoleTeacher" value="teacher">Teacher (គ្រូបង្រៀន)</option>
+                  <option id="optRoleAdmin" value="admin">Admin (អ្នកគ្រប់គ្រង)</option>
+                </select>
+                <input type="password" id="newUserPasswordInput" required maxlength="128" placeholder="Password (≥10 អក្សរ, A-z + 0-9)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+                <button type="submit" id="createUserSubmitBtn" class="px-4 py-2 rounded-xl bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                  + បង្កើតគណនី
+                </button>
+              </div>
+              <p id="uiPasswordPolicyHint" class="text-[11px] text-slate-500">ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ១០ តួអក្សរ រួមមាន អក្សរធំ (A-Z), អក្សរតូច (a-z) និងលេខ (0-9)។</p>
+            </form>
+
+            <!-- Users List Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="min-w-full divide-y divide-slate-200 text-xs">
+                <thead class="bg-slate-50 text-slate-600 font-bold">
+                  <tr>
+                    <th id="thUser" class="px-3 py-2.5 text-left">គណនី</th>
+                    <th id="thRole" class="px-3 py-2.5 text-left">តួនាទី</th>
+                    <th id="thStatus" class="px-3 py-2.5 text-left">ស្ថានភាព</th>
+                    <th id="thLastLogin" class="px-3 py-2.5 text-left">ចូលចុងក្រោយ</th>
+                    <th id="thActions" class="px-3 py-2.5 text-right">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: Security Audit Logs -->
+          <div id="tabPaneLogs" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <p id="uiAuditSubtitle" class="text-xs text-slate-600">កំណត់ត្រាសកម្មភាពចូលប្រព័ន្ធ និងការផ្ញើរបាយការណ៍ចុងក្រោយ</p>
+              <button type="button" id="refreshLogsBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                🔄 ផ្ទុកឡើងវិញ
+              </button>
+            </div>
+            <div class="max-h-72 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 text-xs" id="auditLogsContainer"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- ADMIN_ONLY_END -->
+  </header>
+
+  <!-- Change Password Modal -->
+  <div id="changePwModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="uiChangePwModalTitle" class="font-bold text-base text-slate-900">🔑 ប្តូរពាក្យសម្ងាត់ផ្ទាល់ខ្លួន</h3>
+        <button type="button" id="closeChangePwBtn" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer" aria-label="Close">×</button>
+      </div>
+      <div id="changePwErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+      <form id="changePwForm" class="space-y-3">
+        <div>
+          <label for="currentPwInput" id="lblCurrentPw" class="block text-xs font-bold text-slate-700 mb-1">ពាក្យសម្ងាត់បច្ចុប្បន្ន</label>
+          <input type="password" id="currentPwInput" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+        </div>
+        <div>
+          <label for="newPwInput" id="lblNewPw" class="block text-xs font-bold text-slate-700 mb-1">ពាក្យសម្ងាត់ថ្មី (≥10 តួអក្សរ, A-Z, a-z, 0-9)</label>
+          <input type="password" id="newPwInput" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+        </div>
+        <div>
+          <label for="confirmPwInput" id="lblConfirmPw" class="block text-xs font-bold text-slate-700 mb-1">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</label>
+          <input type="password" id="confirmPwInput" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelChangePwBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">បោះបង់</button>
+          <button type="submit" id="saveChangePwBtn" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0088cc] hover:bg-[#0077b5] text-white transition cursor-pointer">រក្សាទុកពាក្យសម្ងាត់</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN_ONLY_START -->
+  <!-- Admin Reset User Password Modal -->
+  <div id="resetUserPwModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="uiResetPwModalTitle" class="font-bold text-base text-slate-900">🔐 កំណត់ពាក្យសម្ងាត់ថ្មី</h3>
+        <button type="button" id="closeResetPwBtn" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer" aria-label="Close">×</button>
+      </div>
+      <p id="resetPwTargetLabel" class="text-xs text-slate-600 font-medium"></p>
+      <div id="resetPwErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+      <form id="resetUserPwForm" class="space-y-3">
+        <input type="hidden" id="resetPwUserId" />
+        <div>
+          <label for="resetPwInput" id="lblResetPwInput" class="block text-xs font-bold text-slate-700 mb-1">ពាក្យសម្ងាត់ថ្មី (≥10 តួអក្សរ, A-Z, a-z, 0-9)</label>
+          <input type="password" id="resetPwInput" required autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelResetPwBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">បោះបង់</button>
+          <button type="submit" id="confirmResetPwBtn" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0088cc] hover:bg-[#0077b5] text-white transition cursor-pointer">កំណត់ឡើងវិញ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- ADMIN_ONLY_END -->
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Teacher Report & Homework Form (6 cols) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-[#0088cc]/10 text-[#0088cc] flex items-center justify-center font-bold shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </span>
+            <div>
+              <h2 id="uiFormTitle" class="text-base sm:text-[18px] font-bold text-slate-900">ទម្រង់បំពេញរបាយការណ៍ និងលំហាត់</h2>
+              <p id="uiFormSubtitle" class="text-[13px] font-medium text-slate-600 mt-0.5">បំពេញព័ត៌មានខាងក្រោម រួចចុច Submit ដើម្បីផ្ញើទៅ Telegram</p>
+            </div>
+          </div>
+          <button type="button" id="fillSampleBtn" class="text-xs font-semibold text-[#0088cc] hover:text-[#0077b5] bg-[#0088cc]/10 hover:bg-[#0088cc]/15 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            ✨ បំពេញគំរូស្រាប់
+          </button>
+        </div>
+
+        <form id="reportForm" class="space-y-4" autocomplete="off">
+          <!-- Target Telegram Groups (Multi-Group Selection + Add Group ID) -->
+          <div class="bg-sky-50/70 border border-sky-200/80 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="lblTargetGroups" class="text-xs sm:text-sm font-bold text-slate-800">📢 ក្រុម Telegram គោលដៅ</span>
+                <span id="selectedGroupsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0088cc]/15 text-[#0088cc]">0</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="selectAllGroupsBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer">
+                  ជ្រើសទាំងអស់
+                </button>
+                <button type="button" id="toggleAddGroupBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0088cc] hover:bg-[#0077b5] text-white transition cursor-pointer">
+                  + បន្ថែម Group ID
+                </button>
+              </div>
+            </div>
+
+            <!-- Selectable Group Chips -->
+            <div id="targetGroupsList" class="flex flex-wrap gap-2"></div>
+
+            <!-- Inline Add Group ID Box -->
+            <div id="addGroupBox" class="hidden pt-2 border-t border-sky-200/80 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  id="newGroupNameInput"
+                  maxlength="80"
+                  placeholder="ឈ្មោះក្រុម (ឧ. ថ្នាក់ K1 - អាណាព្យាបាល)"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]"
+                />
+                <input
+                  type="text"
+                  id="newGroupChatIdInput"
+                  maxlength="24"
+                  placeholder="Group Chat ID (ឧ. -1001234567890)"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]"
+                />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- ADMIN_ONLY_START -->
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 cursor-pointer select-none">
+                  <input type="checkbox" id="newGroupSharedCheckbox" checked class="rounded border-slate-300 text-[#0088cc] focus:ring-[#0088cc]" />
+                  <span id="uiSharedGroupLabel">ចែករំលែកដល់គ្រូទាំងអស់ (Shared Group)</span>
+                </label>
+                <!-- ADMIN_ONLY_END -->
+                <div class="flex items-center gap-1.5 ml-auto">
+                  <button type="button" id="cancelAddGroupBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition cursor-pointer">
+                    បោះបង់
+                  </button>
+                  <button type="button" id="saveNewGroupBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                    + រក្សាទុកក្រុម
+                  </button>
+                </div>
+              </div>
+              <p id="uiAddGroupHint" class="text-[11px] text-slate-500">
+                ចំណាំ៖ សូម Add Bot ចូលក្នុងក្រុម Telegram នោះជាមុនសិន ហើយប្រើលេខ Group ID ដែលចាប់ផ្តើមដោយសញ្ញាដក (-100...)។
+              </p>
+            </div>
+          </div>
+
+          <!-- Row 1: Date & Teacher Name -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reportDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <span id="lblReportDate">កាលបរិច្ឆេទ</span> <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="date"
+                id="reportDate"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+              />
+            </div>
+
+            <div>
+              <label for="teacherName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <span id="lblTeacherName">ឈ្មោះគ្រូបង្រៀន</span> <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="teacherName"
+                maxlength="120"
+                placeholder="អ្នកគ្រូ សុខា / លោកគ្រូ វិបុល"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+              />
+            </div>
+          </div>
+
+          <!-- Row 2: Class/Grade & Student Target -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="classGrade" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <span id="lblClassGrade">ថ្នាក់ទី / កម្រិត</span> <span class="text-rose-500">*</span>
+              </label>
+              <div class="space-y-2">
+                <select
+                  id="classGrade"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+                ></select>
+
+                <div id="customGradeWrapper" class="hidden flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    id="customGradeInput"
+                    maxlength="100"
+                    placeholder="វាយឈ្មោះថ្នាក់ (ឧ. ថ្នាក់មត្តេយ្យ ក)..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]"
+                  />
+                  <button
+                    type="button"
+                    id="saveCustomGradeBtn"
+                    class="shrink-0 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer"
+                  >
+                    + រក្សាទុក
+                  </button>
+                </div>
+
+                <div id="deleteCustomGradeRow" class="hidden flex justify-end">
+                  <button type="button" id="deleteCustomGradeBtn" class="text-[11px] text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                    🗑️ លុបថ្នាក់នេះចេញពីបញ្ជី
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="studentTarget" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <span id="lblStudentTarget">ឈ្មោះសិស្ស / គោលដៅ</span> <span class="text-rose-500">*</span>
+              </label>
+              <div class="space-y-2">
+                <select
+                  id="studentTarget"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+                ></select>
+                <input
+                  type="text"
+                  id="customStudentInput"
+                  maxlength="100"
+                  placeholder="វាយឈ្មោះសិស្សនៅទីនេះ..."
+                  class="hidden w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Subject & Message Output Language -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="subjectSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                <span id="lblSubject">មុខវិជ្ជា</span> <span class="text-rose-500">*</span>
+              </label>
+              <div class="space-y-2">
+                <select
+                  id="subjectSelect"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+                ></select>
+
+                <div id="customSubjectWrapper" class="hidden flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    id="customSubjectInput"
+                    maxlength="100"
+                    placeholder="វាយឈ្មោះមុខវិជ្ជា (ឧ. ជីវវិទ្យា)..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc]"
+                  />
+                  <button
+                    type="button"
+                    id="saveCustomSubjectBtn"
+                    class="shrink-0 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer"
+                  >
+                    + រក្សាទុក
+                  </button>
+                </div>
+
+                <div id="deleteCustomSubjectRow" class="hidden flex justify-end">
+                  <button type="button" id="deleteCustomSubjectBtn" class="text-[11px] text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                    🗑️ លុបមុខវិជ្ជានេះចេញពីបញ្ជី
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="msgOutputLang" id="lblMsgOutputLang" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                ភាសានៃសារផ្ញើចូល Telegram
+              </label>
+              <select
+                id="msgOutputLang"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+              >
+                <option id="optMsgKm" value="km">ភាសាខ្មែរតែប៉ុណ្ណោះ (Khmer Only)</option>
+                <option id="optMsgEn" value="en">ភាសាអង់គ្លេស (English Only)</option>
+                <option id="optMsgBoth" value="both">🌐 ខ្មែរ + អង់គ្លេស (Bilingual)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 4: Daily Report + Quick Insert Chips -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="dailyReport" class="block text-sm font-semibold text-slate-700">
+                <span id="lblDailyReport">របាយការណ៍ប្រចាំថ្ងៃ (ការសិក្សា និងអាកប្បកិរិយា)</span> <span class="text-rose-500">*</span>
+              </label>
+            </div>
+
+            <div id="templateChipsContainer" class="flex flex-wrap gap-1.5 mb-2"></div>
+
+            <textarea
+              id="dailyReport"
+              rows="3"
+              maxlength="1500"
+              required
+              placeholder="សរសេររបាយការណ៍សង្ខេបអំពីការសិក្សា ឬអាកប្បកិរិយារបស់សិស្ស..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+            ></textarea>
+          </div>
+
+          <!-- Row 5: Homework / Assignment -->
+          <div>
+            <label for="homework" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <span id="lblHomework">លំហាត់សម្រាប់អាណាព្យាបាល និងសិស្សអនុវត្ត</span> <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="homework"
+              rows="4"
+              maxlength="1500"
+              required
+              placeholder="សរសេរលំហាត់ ឬកិច្ចការផ្ទះតាមមុខវិជ្ជា ដើម្បីឱ្យអាណាព្យាបាលជួយពិនិត្យ..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0088cc]/30 focus:border-[#0088cc] transition"
+            ></textarea>
+          </div>
+
+          <!-- Optional Demo-only Practice Toggle (shown only when Server Live Mode is ON) -->
+          <div id="forceDemoWrapper" class="hidden bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="forceDemoCheckbox" class="rounded border-slate-300 text-[#0088cc] focus:ring-[#0088cc]" />
+              <span id="uiForceDemoLabel">សាកល្បងលើអេក្រង់ប៉ុណ្ណោះ (Demo Preview — មិនទាន់ផ្ញើចូលក្រុម Telegram)</span>
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
+            <button
+              type="submit"
+              id="submitBtn"
+              class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0088cc] hover:bg-[#0077b5] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-md shadow-[#0088cc]/25 transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+              <span id="submitBtnText">🚀 Submit ផ្ញើទៅ Telegram (Demo)</span>
+            </button>
+
+            <button
+              type="button"
+              id="copyMsgBtn"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="uiCopyBtnLabel">ចម្លងសារ</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN: Realistic Telegram Group Chat Mockup & Live Preview (6 cols) -->
+      <section class="lg:col-span-6 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <!-- Telegram Group Top Bar -->
+        <div class="bg-[#0088cc] text-white px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="uiGroupAvatar" class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center font-bold text-sm border border-white/30 shrink-0">
+              ក្រុម
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 id="uiGroupName" class="font-bold text-sm sm:text-base leading-tight">ក្រុមអាណាព្យាបាលសិស្ស • Parents Group</h3>
+                <svg class="w-4 h-4 text-sky-200 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <p id="uiGroupMembers" class="text-xs text-sky-100">សមាជិក ៤២ នាក់ • School Report Bot (online)</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="clearHistoryBtn"
+            class="text-xs bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-lg transition cursor-pointer font-medium shrink-0"
+          >
+            សម្អាតប្រវត្តិ
+          </button>
+        </div>
+
+        <!-- Telegram Chat Feed Area -->
+        <div id="chatFeed" class="telegram-wallpaper chat-scroll p-4 sm:p-5 h-[560px] overflow-y-auto flex flex-col gap-3.5">
+          <div id="uiChatDatePill" class="self-center bg-slate-900/30 backdrop-blur-xs text-white text-[11px] font-medium px-3 py-1 rounded-full">
+            ថ្ងៃនេះ • ការមើលជាមុន (Live Preview)
+          </div>
+
+          <div class="self-start max-w-[88%] bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-xs border border-slate-200/60">
+            <div class="text-xs font-bold text-[#0088cc] mb-1">School Report Bot 🤖</div>
+            <p id="uiWelcomeBotMsg" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              សួស្តីលោកគ្រូ-អ្នកគ្រូ! អ្វីដែលលោកគ្រូ-អ្នកគ្រូកំពុងសរសេរនៅខាងឆ្វេង នឹងបង្ហាញទម្រង់ជាក់ស្តែងនៅខាងក្រោមនេះ។ ចុច Submit ដើម្បីទម្លាក់ចូលគ្រុប!
+            </p>
+            <div id="uiSystemTag" class="text-[10px] text-slate-400 text-right mt-1">ប្រព័ន្ធស្វ័យប្រវត្តិសុវត្ថិភាព</div>
+          </div>
+
+          <!-- Sent Messages History Container -->
+          <div id="sentMessagesList" class="flex flex-col gap-3"></div>
+
+          <!-- Real-Time Draft Preview Bubble -->
+          <div id="liveDraftContainer" class="mt-1">
+            <div class="flex items-center gap-1.5 mb-1.5 ml-1">
+              <span class="w-2 h-2 rounded-full bg-[#0088cc] animate-ping"></span>
+              <span id="uiDraftLabel" class="text-[11px] font-bold text-slate-700 bg-white/85 px-2 py-0.5 rounded-md shadow-2xs">
+                កំពុងព្រាងសារជាក់ស្តែង (Live Draft Preview)
+              </span>
+            </div>
+
+            <div class="self-end ml-auto max-w-[92%] bg-[#eeffde] rounded-2xl rounded-br-sm px-4 py-3 shadow-sm border border-[#cce8b5]">
+              <div class="flex items-center justify-between gap-2 mb-1.5 border-b border-emerald-900/10 pb-1">
+                <span class="text-xs font-bold text-emerald-800">School Report Bot</span>
+                <span id="uiDraftBadge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-200/60 px-1.5 py-0.5 rounded">ព្រាងសារ</span>
+              </div>
+
+              <div id="livePreviewBody" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
+
+              <div class="flex items-center justify-end gap-1 mt-2 text-[11px] text-emerald-700/80">
+                <span id="livePreviewTime">ឥឡូវនេះ</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Telegram Bottom Bar -->
+        <div class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="uiFooterNote">អាណាព្យាបាលនឹងទទួលបានសារភ្លាមៗនៅលើ Telegram របស់ពួកគាត់</span>
+          </div>
+          <span id="charCount" class="font-mono text-slate-400">0</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/js/dashboard.js" defer></script>
+</body>
+</html>

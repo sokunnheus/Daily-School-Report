@@ -1,0 +1,17 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Runtime user database & audit logs (NEVER commit to Git!)
+data/
+*.log
+
+# Dependencies
+node_modules/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
